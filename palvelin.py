@@ -16,7 +16,7 @@ mcp = FastMCP("dokumentit")
 col = hae_kokoelma()
 
 # MUOKKAA: kokeile toista arvoa (esim. 1 tai 6) ja kerro raportissa, mitä muuttui.
-HAKUTULOKSIA = 3
+HAKUTULOKSIA = 6
 
 
 @mcp.tool()
@@ -24,11 +24,16 @@ def hae_dokumenteista(kysymys: str) -> list[dict]:
     # MUOKKAA: kirjoita alla oleva kuvaus uudelleen omalle aiheellesi.
     # Kielimalli lukee tämän kuvauksen ja päättää sen perusteella,
     # milloin työkalua kannattaa käyttää.
-    """Hakee tietoa Kuusikujan opiskelija-asuntolan säännöistä ja ohjeista,
-    esimerkiksi saunavuoroista, pyykkituvasta, avaimista, jätteiden
-    lajittelusta ja häiriöilmoituksista. Käytä tätä aina, kun käyttäjä kysyy
-    asuntolasta tai asumiseen liittyvistä säännöistä.
-    Palauttaa osuvimmat tekstikohdat ja niiden lähdetiedostot."""
+    """Hakee tietoa elektroniikan perusteista ja sähköpiirien toiminnasta.
+
+    Dokumentit käsittelevät Ohmin lakia, vastuksia, diodeja, LEDejä,
+    kondensaattoreita, keloja ja operaatiovahvistimia.
+
+    Käytä tätä työkalua, kun käyttäjä kysyy elektroniikan komponenteista,
+    sähköpiirien toiminnasta, laskukaavoista tai käytännön kytkennöistä.
+
+    Palauttaa kysymykseen parhaiten sopivat tekstikohdat ja niiden
+    lähdetiedostot."""
     r = col.query(query_texts=[kysymys], n_results=HAKUTULOKSIA)
     return [
         {"teksti": teksti, "lähde": meta["source"], "etäisyys": round(etaisyys, 3)}
@@ -49,12 +54,15 @@ def hae_dokumenteista(kysymys: str) -> list[dict]:
 # monta kertaa (kerran jokaista palaa kohden), joten poista toistot.
 # Palauta nimet aakkosjärjestyksessä.
 #
-# @mcp.tool()
-# def listaa_dokumentit() -> list[str]:
-#     """Palauttaa listan kaikista dokumenteista, joista hae_dokumenteista-
-#     työkalu hakee. Käytä, kun käyttäjä kysyy, mitä tietoa tai mitä
-#     dokumentteja on käytettävissä."""
-#     return []
+@mcp.tool()
+def listaa_dokumentit() -> list[str]:
+    """Palauttaa listan kaikista dokumenteista, joista hae_dokumenteista-
+    työkalu hakee. Käytä, kun käyttäjä kysyy, mitä tietoa tai mitä
+    dokumentteja on käytettävissä."""
+    tiedot = col.get(include=["metadatas"])
+    nimet = [meta["source"] for meta in tiedot["metadatas"]]
+    uniikit_nimet = set(nimet)
+    return sorted(uniikit_nimet)
 
 
 if __name__ == "__main__":
